@@ -9,48 +9,76 @@
 <body>
 
 
-<div class="card-wrap">
-  <article
-    data-testid="test-todo-card"
-    aria-labelledby="todo-title"
-    role="region"
-  >
+<article
+  data-testid="test-todo-card"
+  id="todo-card"
+  aria-labelledby="todo-title"
+>
+  <div class="card-body">
     <div class="card-header">
       <div class="checkbox-wrap">
-        <!-- <label for="todo-toggle" class="sr-only">Mark task as complete</label> -->
+        <label
+          for="todo-toggle"
+          style="
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+          "
+          >Mark complete</label
+        >
         <input
           type="checkbox"
           id="todo-toggle"
           data-testid="test-todo-complete-toggle"
           aria-label="Mark task as complete"
-          onchange="toggleDone(this)"
+          onchange="onCheckbox(this)"
         />
       </div>
       <div class="title-block">
-        <h2 id="todo-title" data-testid="test-todo-title">
-          Build a Testable Todo Item Card
-        </h2>
+        <h2 id="todo-title" data-testid="test-todo-title"></h2>
         <div class="badge-row">
           <span
-            class="priority-badge priority-high"
+            id="priority-badge"
             data-testid="test-todo-priority"
-            aria-label="Priority: High"
-            >High</span
-          >
+            class="badge"
+          ></span>
           <span
-            class="status-badge status-in-progress"
-            data-testid="test-todo-status"
+            id="priority-indicator"
+            data-testid="test-todo-priority-indicator"
+            class="pri-dot"
+            style="margin-left: 2px"
+          ></span>
+          <span
             id="status-badge"
-            aria-label="Status: In Progress"
-            >In Progress</span
-          >
+            data-testid="test-todo-status"
+            class="badge"
+          ></span>
         </div>
       </div>
     </div>
 
-    <p class="description" data-testid="test-todo-description">
-      Build a clean, modern Todo / Task Card component (or a small page containing one card). It should be responsive in both mobile and desktop views. Must show date / deadline.
-    </p>
+    <p
+      id="description-text"
+      data-testid="test-todo-description"
+      class="description"
+    ></p>
+    <button
+      id="expand-toggle"
+      data-testid="test-todo-expand-toggle"
+      class="expand-btn"
+      aria-expanded="false"
+      aria-controls="collapsible-section"
+      onclick="toggleExpand()"
+      style="display: none"
+    >
+      Show more
+    </button>
+    <div
+      id="collapsible-section"
+      data-testid="test-todo-collapsible-section"
+    ></div>
 
     <div class="meta-row">
       <div class="meta-item">
@@ -65,37 +93,43 @@
           <rect x="2" y="3" width="12" height="11" rx="2" />
           <path d="M5 1v3M11 1v3M2 7h12" />
         </svg>
-        <time datetime="2026-05-01T18:00:00Z" id="due-time" data-testid="test-todo-due-date"
-          >Due April 16, 2026</time
-        >
+        <time
+          id="due-date-display"
+          data-testid="test-todo-due-date"
+          datetime=""
+        ></time>
       </div>
-      <div class="meta-item">
-        <svg
-          class="meta-icon"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true"
-        >
-          <circle cx="8" cy="8" r="6" />
-          <path d="M8 5v3.5l2 1.5" />
-        </svg>
-        <span
-          class="time-remaining tr-ok"
-          id="time-remaining"
-          data-testid="test-todo-time-remaining"
-          aria-live="polite"
-          aria-label="Time remaining"
-          >Loading...</span
-        >
-      </div>
+      <span
+        id="overdue-indicator"
+        data-testid="test-todo-overdue-indicator"
+        class="overdue-indicator hidden"
+        role="alert"
+        >Overdue</span
+      >
+      <span
+        id="time-remaining"
+        data-testid="test-todo-time-remaining"
+        class="tr-badge tr-ok"
+        aria-live="polite"
+      ></span>
     </div>
 
-    <hr class="divider" />
+    <div class="status-row">
+      <label for="status-control" class="status-label">Status</label>
+      <select
+        id="status-control"
+        data-testid="test-todo-status-control"
+        aria-label="Task status"
+        onchange="onStatusChange(this.value)"
+      >
+        <option value="Pending">Pending</option>
+        <option value="In Progress" selected>In Progress</option>
+        <option value="Done">Done</option>
+      </select>
+    </div>
 
-    <div class="tags-section">
-      <p class="tags-label">Tags</p>
+    <div class="tags-wrap">
+      <p class="tags-label-sm">Tags</p>
       <ul role="list" data-testid="test-todo-tags" aria-label="Task tags">
         <li><span class="tag" data-testid="test-todo-tag-work">work</span></li>
         <li>
@@ -107,12 +141,14 @@
       </ul>
     </div>
 
+    <hr />
     <div class="actions">
       <button
+        id="edit-btn"
         class="action-btn"
         data-testid="test-todo-edit-button"
         aria-label="Edit task"
-        onclick="console.log('edit clicked')"
+        onclick="openEdit()"
       >
         Edit
       </button>
@@ -125,9 +161,66 @@
         Delete
       </button>
     </div>
-  </article>
-</div>
+  </div>
 
+  <div
+    id="edit-form"
+    data-testid="test-todo-edit-form"
+    class="edit-form"
+    role="region"
+    aria-label="Edit task form"
+  >
+    <div class="field">
+      <label for="edit-title">Title</label>
+      <input
+        type="text"
+        id="edit-title"
+        data-testid="test-todo-edit-title-input"
+        placeholder="Task title"
+      />
+    </div>
+    <div class="field">
+      <label for="edit-description">Description</label>
+      <textarea
+        id="edit-description"
+        data-testid="test-todo-edit-description-input"
+        placeholder="Task description"
+      ></textarea>
+    </div>
+    <div class="field">
+      <label for="edit-priority">Priority</label>
+      <select id="edit-priority" data-testid="test-todo-edit-priority-select">
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="edit-due-date">Due date</label>
+      <input
+        type="date"
+        id="edit-due-date"
+        data-testid="test-todo-edit-due-date-input"
+      />
+    </div>
+    <div class="form-actions">
+      <button
+        class="cancel-btn"
+        data-testid="test-todo-cancel-button"
+        onclick="cancelEdit()"
+      >
+        Cancel
+      </button>
+      <button
+        class="save-btn"
+        data-testid="test-todo-save-button"
+        onclick="saveEdit()"
+      >
+        Save
+      </button>
+    </div>
+  </div>
+</article>
 <script src="/todo_scripts.js"></script>
 
 </body>
